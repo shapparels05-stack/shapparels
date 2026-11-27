@@ -9,6 +9,7 @@ import { ProductImages } from "@/components/products/product-images";
 import { ProductTrustBadges } from "@/components/products/product-trust-badges";
 import { activeCompareAtPrice, isLimitedOfferActive } from "@/lib/pricing";
 import { trackViewContent } from "@/lib/fb-pixel";
+import { productDisplayName } from "@/lib/utils";
 
 interface OptionType {
   id: string;
@@ -289,7 +290,7 @@ export function ProductDetailClient({
           <AddToCartButton
             product={{
               id: product.id,
-              name: product.name,
+              name: productDisplayName(product.name, code),
               slug: product.slug,
               image: product.image,
               price: displayPrice,

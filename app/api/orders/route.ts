@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth/server";
 import { headers } from "next/headers";
 import { CURRENCY, CURRENCY_SYMBOL, DEFAULT_COUNTRY } from "@/lib/constants";
 import { computeShipping } from "@/lib/shipping";
+import { productDisplayName } from "@/lib/utils";
 import { getShippingSettings } from "@/lib/db/queries/settings";
 import { sendCapiEvents, capiContextFromRequest, buildMatchCookie, testCodeFromRequest } from "@/lib/meta-capi";
 import { sendOrderPlacedEmails } from "@/lib/email";
@@ -70,6 +71,8 @@ export async function POST(request: NextRequest) {
 
     for (const item of items) {
       let verifiedPrice: number;
+      let dbName: string | null = null;
+      let dbCode: string | null = null;
 
       // Bundle / special-offer line: verify the offer, atomically deduct each
       // component product's stock (rolling back on a mid-bundle shortfall), and
@@ -213,6 +216,10 @@ export async function POST(request: NextRequest) {
           .where(eq(products.id, updated.productId))
           .returning();
         if (prod?.freeShipping) hasFreeShipping = true;
+        if (prod) {
+          dbName = prod.name;
+          dbCode = prod.code;
+        }
       } else {
         // Atomic: deduct stock only if enough available
         const [updated] = await db
@@ -246,6 +253,8 @@ export async function POST(request: NextRequest) {
         }
         verifiedPrice = parseFloat(updated.basePrice);
         if (updated.freeShipping) hasFreeShipping = true;
+        dbName = updated.name;
+        dbCode = updated.code;
       }
 
       const lineTotal = verifiedPrice * item.quantity;
@@ -253,7 +262,7 @@ export async function POST(request: NextRequest) {
 
       orderItems.push({
         productId: item.productId,
-        productName: item.productName,
+        productName: dbName ? productDisplayName(dbName, dbCode) : item.productName,
         productSlug: item.productSlug,
         productImage: item.productImage || null,
         variantId: item.variantId || null,

@@ -24,6 +24,7 @@ import { BreadcrumbJsonLd } from "@/components/shared/breadcrumb-jsonld";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SITE_URL } from "@/lib/constants";
+import { productDisplayName } from "@/lib/utils";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     return { title: "Product Not Found" };
   }
 
-  const displayName = product.code ? `${product.code} - ${product.name}` : product.name;
+  const displayName = productDisplayName(product.name, product.code);
 
   return {
     title: product.metaTitle || displayName,

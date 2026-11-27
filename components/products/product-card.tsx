@@ -6,6 +6,7 @@ import { CardImage } from "./card-image";
 import { HoverImage } from "./hover-image";
 import { OfferCountdown } from "./offer-countdown";
 import { bucketDiscountPercent, activeCompareAtPrice, isLimitedOfferActive } from "@/lib/pricing";
+import { productDisplayName } from "@/lib/utils";
 
 interface ProductCardProps {
   product: {
@@ -35,7 +36,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const hasDiscount = discountPercent > 0;
   const limitedOffer = hasDiscount && isLimitedOfferActive(product.saleEndsAt, product.saleRepeatHours);
   const isSoldOut = product.stock <= 0;
-  const displayName = product.code ? `${product.code} - ${product.name}` : product.name;
+  const displayName = productDisplayName(product.name, product.code);
   const primaryImage = product.images[0];
   const secondImage = product.images[1];
 
